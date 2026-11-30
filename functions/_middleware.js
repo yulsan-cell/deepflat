@@ -8,6 +8,19 @@
 // drafts/tools/sync-deepflat-site.mjs. site-root/_routes.json keeps images and icons out of this Function.
 // Also (2026-11-25 SEO/GEO/AEO review wf_31cb2c66-10a): the old comparison address /mixed (mixed.html, 2026-10-30)
 // answers with one real 301 to the main page, and preview deployments carry X-Robots-Tag: noindex.
+// 2026-11-30 (owner: "짧은 주소 만들어줘", then "플랫폼별 프로필 링크에 게시할 대표 하나씩만"): one short address per
+// video platform, for its profile link, each a 302 (temporary, so the tags can change later without touching the
+// profile) to the home page with its UTM tags, as listed in OneDrive Desktop/DEEPFLAT/UTM_링크.txt. A #anchor after
+// a short address is carried over by the browser
+const UTM = (source) =>
+  `https://deepflat.kr/?utm_source=${source}&utm_medium=social&utm_campaign=brand_page&utm_content=profile`;
+const SHORT = {
+  '/yt': UTM('youtube'),
+  '/ig': UTM('instagram'),
+  '/tt': UTM('tiktok'),
+};
+const go = (to) => new Response(null, { status: 302, headers: { Location: to, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
+
 export async function onRequest(context) {
   const url = new URL(context.request.url);
   if (url.hostname === 'deepflat.pages.dev') {
@@ -17,6 +30,8 @@ export async function onRequest(context) {
     return Response.redirect(url.toString(), 301);
   }
   if (url.pathname === '/mixed' || url.pathname === '/mixed.html') return Response.redirect('https://deepflat.kr/', 301);
+  const path = url.pathname.toLowerCase().replace(/\/+$/, '');
+  if (SHORT[path]) return go(SHORT[path]);
   const res = await context.next();
   if (url.hostname.endsWith('.deepflat.pages.dev')) {
     const out = new Response(res.body, res);
