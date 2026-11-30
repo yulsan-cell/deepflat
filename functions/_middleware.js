@@ -12,12 +12,23 @@
 // video platform, for its profile link, each a 302 (temporary, so the tags can change later without touching the
 // profile) to the home page with its UTM tags, as listed in OneDrive Desktop/DEEPFLAT/UTM_링크.txt. A #anchor after
 // a short address is carried over by the browser
-const UTM = (source) =>
-  `https://deepflat.kr/?utm_source=${source}&utm_medium=social&utm_campaign=brand_page&utm_content=profile`;
+// utm_source is the platform; utm_campaign says whose channel it is: brand_page = DEEPFLAT's own channels,
+// ijibeun_igeo = the store-promotion channel 이집은 이거
+const UTM = (source, campaign = 'brand_page') =>
+  `https://deepflat.kr/?utm_source=${source}&utm_medium=social&utm_campaign=${campaign}&utm_content=profile`;
+// later the same day (owner: "블로그 전용 주소도 구분하자"; then "홍보 채널도 유튜브,인스타그램,틱톡,블로그 나눠져있는데"):
+// the Naver blog gets its own, and 이집은 이거 one per platform under /ij/, so each is counted apart
 const SHORT = {
   '/yt': UTM('youtube'),
   '/ig': UTM('instagram'),
   '/tt': UTM('tiktok'),
+  '/blog': UTM('naver_blog'),
+  // 당근 비즈프로필 (owner: "당근마켓도 추가해주는데 이건 딥플랫 채널만 운영할거야"): DEEPFLAT only
+  '/dg': UTM('daangn'),
+  '/ij/yt': UTM('youtube', 'ijibeun_igeo'),
+  '/ij/ig': UTM('instagram', 'ijibeun_igeo'),
+  '/ij/tt': UTM('tiktok', 'ijibeun_igeo'),
+  '/ij/blog': UTM('naver_blog', 'ijibeun_igeo'),
 };
 const go = (to) => new Response(null, { status: 302, headers: { Location: to, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
 
