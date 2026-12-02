@@ -2279,9 +2279,10 @@ a.sns:hover { color: #000; background: rgba(35, 34, 31, .06); }
 
   /* ---------- the still hero (GEN:stills, 2026-10-29): one slider for every screen ----------
      The slides cross-fade; they turn on their own, never with reduced motion, never off screen or in a hidden tab,
-     and they hold 8 s after a touch, a click or a swipe. Since 2026-12-02 three scene videos follow the world (it holds
-     4 s, 3 s on later rounds; each clip plays once, about 4 s, and the next slide fades in just before its end). A clip
-     downloads only after the page has loaded, while the hero is on screen and only one slide ahead, whole into memory,
+     and a picture holds 8 s after a touch, a click or a swipe (a clip turned to simply plays to its end). Since
+     2026-12-02 three scene videos follow the world (it holds 4 s, 3 s on later rounds; each clip plays once, about 7 s,
+     and the next slide fades in just before its end; on phones the 4:5 cut travels across the clip, baked into the file,
+     so the whole room shows). A clip downloads only after the page has loaded, while the hero is on screen and only one slide ahead, whole into memory,
      so it starts at once; with reduced motion, save-data or a 2g line only its poster (first frame) shows. A mouse on a
      label or the controls, keyboard focus in the hero, or the full-screen schedule window holds the turn. The pause button stops
      them for good (WCAG 2.2.2). The world's room labels sit on the render's own pin points (data-pins, from
@@ -2428,7 +2429,11 @@ a.sns:hover { color: #000; background: rgba(35, 34, 31, .06); }
           }
           show(at + 1);
         };
-        timer = setTimeout(go, Math.max(left, heldUntil - Date.now(), 300));
+        // the 8 s after a swipe, a dot or an arrow hold a picture (or a poster still waiting for its clip); a clip that
+        // plays (its length known) is its own hold and hands over just before its end, so the 8 s never leave it on its
+        // last frame (a mouse or keyboard focus on the hero, or a next clip still on its way, still can)
+        const wait = v && (v.ended || (!v.paused && Number.isFinite(v.duration))) ? 0 : heldUntil - Date.now();
+        timer = setTimeout(go, Math.max(left, wait, 300));
       };
       // the clip on screen plays on from where it stands (its first frame, or where the pause held it); where a phone
       // refuses to play (an iPhone in low power mode) its poster stands in
@@ -2463,11 +2468,13 @@ a.sns:hover { color: #000; background: rgba(35, 34, 31, .06); }
               if (gone.readyState) gone.currentTime = 0;
             }, 950);
           }
-          // a clip turned back to before that, or after it ran out, starts again from its first frame
+          // a clip turned back to before that, or after it ran out, starts again from its first frame; so does one the
+          // visitor turns to by hand with less than 3 s left, which would otherwise hand over again almost at once
           const cv = clips[at];
           if (cv) {
             clearTimeout(cv.rewind);
-            if (cv.readyState && (cv.ended || cv.duration - cv.currentTime < 1)) cv.currentTime = 0;
+            const tail = heldUntil > Date.now() ? 3 : 1;
+            if (cv.readyState && (cv.ended || cv.duration - cv.currentTime < tail)) cv.currentTime = 0;
           }
           arm(at, true);
           ahead();
