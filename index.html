@@ -180,6 +180,11 @@ button { cursor: pointer; }
 .hx-slide.is-on { opacity: 1; visibility: visible; transition: opacity .9s ease; }
 .hx-slide picture, .hx-slide img { display: block; width: 100%; height: 100%; }
 .hx-slide img { object-fit: cover; }
+/* the scene videos after the world (2026-12-02, owner: "첫번째 이미지 다음 영상으로 슬라이스로 넘어가는 장면"): each fills
+   the frame like the pictures; the page script gives it its poster and file only once the page has loaded */
+.hx-slide video { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* a light wash under the clear menu bar keeps the menu readable over a clip's ceiling lights */
+.hx-clip::after { content: ""; position: absolute; inset: 0 0 auto; height: 130px; background: linear-gradient(to bottom, rgba(252, 251, 248, .68), rgba(252, 251, 248, 0)); pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .hx-slide, .hx-slide.is-on { transition: none; } }
 /* the world's room labels: a dot on the room, a name tag above it (oak square: 상업 공간, sage: 주거 공간) */
 .hx-pins { position: absolute; inset: 0; pointer-events: none; }
@@ -219,10 +224,10 @@ button { cursor: pointer; }
 .hx-cap b { font-family: var(--display-ko); font-weight: 400; font-size: 22px; line-height: 1.25; }
 .hx-chip { position: absolute; z-index: 3; margin: 0; padding: 3px 9px; font-size: 13px; font-weight: 600; color: var(--muted-2); background: rgba(252, 251, 248, .86); }
 .hx-ctrl { position: absolute; z-index: 3; display: flex; align-items: center; gap: 10px; }
-.hx-dots { display: flex; gap: 2px; }
+.hx-dots { display: flex; gap: 2px; padding: 0 6px; background: rgba(252, 251, 248, .92); box-shadow: 2px -2px 0 var(--side-1); }
 .hx-ctrl button { border: 0; background: none; padding: 0; cursor: pointer; font: inherit; color: var(--ink); }
 .hx-dots button { width: 24px; height: 44px; display: grid; place-items: center; }
-.hx-dots button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: rgba(35, 34, 31, .28); transition: width .3s, background .3s; }
+.hx-dots button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: rgba(35, 34, 31, .45); transition: width .3s, background .3s; }
 .hx-dots button[aria-current="true"]::before { width: 20px; border-radius: 4px; background: var(--ink); }
 .hx-ctrl > button { width: 44px; height: 44px; display: grid; place-items: center; background: rgba(252, 251, 248, .92); box-shadow: 2px -2px 0 var(--side-1); font-size: 16px; font-weight: 700; }
 /* the pause control: two bars while the slides turn, a triangle when they are held */
@@ -253,7 +258,8 @@ button { cursor: pointer; }
   .hx-cap { right: var(--gutter); top: calc(var(--nav-h) + 20px); }
   /* high enough to clear the round 상담 신청 button where the hero fills the screen (1920x1080, short laptops) */
   .hx-chip { right: var(--gutter); bottom: 104px; }
-  .hx-ctrl { right: var(--gutter); bottom: 22px; }
+  /* clear of the round 상담 신청 button fixed at the lower right (58px wide, 16px in) */
+  .hx-ctrl { right: max(var(--gutter), 86px); bottom: 22px; }
 }
 /* landscape tablets: the PC picture whole, the plate under it instead of on it: at these widths a plate wide enough
    for its text covers the four-home world's apartment tower (2026-10-30) */
@@ -261,6 +267,11 @@ button { cursor: pointer; }
   .hx-stage { height: 56.25vw; min-height: 0; }
   .hx-plate { position: static; width: auto; padding: 28px var(--gutter) 40px; background: none; }
   .hx-title { font-size: clamp(40px, 5vw, 56px); }
+}
+/* over a clip the floating plate is more solid (86%): its shelves, doors and lights are busier than the world's table */
+@media (min-width: 1101px) {
+  .hx-plate { transition: background .5s ease; }
+  .hx-stage.on-clip + .hx-plate { background: rgba(252, 251, 248, .86); }
 }
 /* the PC world runs its shop street out to the lower right, so the chip goes to the empty table at the
    lower left, under the plate */
@@ -1651,7 +1662,7 @@ a.sns:hover { color: #000; background: rgba(35, 34, 31, .06); }
 
 <main id="main">
   <section class="hero hx" id="top" aria-labelledby="hero-title">
-    <div class="hx-stage" aria-label="딥플랫 월드" data-pins="{&quot;wide&quot;:[{&quot;k&quot;:&quot;tower&quot;,&quot;x&quot;:0.466,&quot;y&quot;:0.278},{&quot;k&quot;:&quot;house&quot;,&quot;x&quot;:0.744,&quot;y&quot;:0.235},{&quot;k&quot;:&quot;th&quot;,&quot;x&quot;:0.925,&quot;y&quot;:0.367},{&quot;k&quot;:&quot;cafe&quot;,&quot;x&quot;:0.481,&quot;y&quot;:0.606},{&quot;k&quot;:&quot;office&quot;,&quot;x&quot;:0.769,&quot;y&quot;:0.65},{&quot;k&quot;:&quot;shop&quot;,&quot;x&quot;:0.753,&quot;y&quot;:0.778}],&quot;tall&quot;:[{&quot;k&quot;:&quot;ph&quot;,&quot;x&quot;:0.72,&quot;y&quot;:0.19},{&quot;k&quot;:&quot;apt&quot;,&quot;x&quot;:0.73,&quot;y&quot;:0.445},{&quot;k&quot;:&quot;house&quot;,&quot;x&quot;:0.19,&quot;y&quot;:0.395},{&quot;k&quot;:&quot;cafe&quot;,&quot;x&quot;:0.185,&quot;y&quot;:0.62},{&quot;k&quot;:&quot;office&quot;,&quot;x&quot;:0.69,&quot;y&quot;:0.585},{&quot;k&quot;:&quot;shop&quot;,&quot;x&quot;:0.615,&quot;y&quot;:0.737}]}"><ol class="hx-slides"><li class="hx-slide is-on" data-shot="mixed" aria-roledescription="slide" aria-label="1 / 1: 딥플랫 월드"><picture><source type="image/avif" media="(max-width: 767px), (max-width: 1100px) and (max-aspect-ratio: 1/1)" srcset="images/hero/mixed-4x5-720.avif 720w, images/hero/mixed-4x5-1080.avif 1080w" sizes="100vw"><source type="image/webp" media="(max-width: 767px), (max-width: 1100px) and (max-aspect-ratio: 1/1)" srcset="images/hero/mixed-4x5-720.webp 720w, images/hero/mixed-4x5-1080.webp 1080w" sizes="100vw"><source type="image/avif" srcset="images/hero/mixed-16x9-1280.avif 1280w, images/hero/mixed-16x9-1920.avif 1920w, images/hero/mixed-16x9-2560.avif 2560w" sizes="100vw"><img src="images/hero/mixed-16x9-1280.webp" srcset="images/hero/mixed-16x9-1280.webp 1280w, images/hero/mixed-16x9-1920.webp 1920w, images/hero/mixed-16x9-2560.webp 2560w" sizes="100vw" width="1920" height="1080" alt="설계 미니어처 연출 이미지: 위쪽 언덕에는 아파트와 펜트하우스, 단독주택, 타운하우스가 있고, 가운데 광장에 DEEP FLAT 글자가 서 있으며, 아래쪽 짙은 색 상가 거리에는 카페, 매장, 오피스가 열려 있다" fetchpriority="high" decoding="async"></picture><div class="hx-pins" role="group" aria-label="딥플랫 월드의 공간"><a class="hx-pin is-home to-on" data-k="ph" href="#portfolio" data-pf="home"><i aria-hidden="true"></i><span>펜트하우스</span></a><a class="hx-pin is-home to-on" data-k="apt" href="#portfolio" data-pf="home"><i aria-hidden="true"></i><span>아파트</span></a><a class="hx-pin is-home to-on" data-k="house" href="#portfolio" data-pf="home"><i aria-hidden="true"></i><span>단독주택</span></a><a class="hx-pin is-home to-on" data-k="th" href="#portfolio" data-pf="home"><i aria-hidden="true"></i><span>타운하우스·빌라</span></a><a class="hx-pin is-home to-on" data-k="tower" href="#portfolio" data-pf="home"><i aria-hidden="true"></i><span>아파트·펜트하우스</span></a><a class="hx-pin is-cm to-on" data-k="cafe" href="#portfolio" data-pf="commercial" data-pf-band="cm-fnb"><i aria-hidden="true"></i><span>카페·식당</span></a><a class="hx-pin is-cm to-on" data-k="office" href="#portfolio" data-pf="commercial" data-pf-band="cm-office"><i aria-hidden="true"></i><span>오피스</span></a><a class="hx-pin is-cm to-on" data-k="shop" href="#portfolio" data-pf="commercial" data-pf-band="cm-shop"><i aria-hidden="true"></i><span>매장·약국</span></a></div></li></ol></div><div class="hx-plate"><h1 class="hx-title" id="hero-title"><span class="sr-only">DEEPFLAT 딥플랫 </span>공간의 깊이를 설계합니다.</h1><p class="hx-body">딥플랫은 <span class="nw">아파트·주택부터</span> <span class="nw">카페·매장·오피스까지,</span><br> 설계한 팀이 그대로 시공까지 맡아요.</p><ul class="hx-tags" aria-label="딥플랫에서 하는 일"><li><a href="#portfolio" class="is-home" data-pf="home">아파트·주택</a></li><li><a href="#portfolio" class="is-cm" data-pf="commercial" data-pf-band="cm-fnb">카페·식당</a></li><li><a href="#portfolio" class="is-cm" data-pf="commercial" data-pf-band="cm-shop">매장·약국</a></li><li><a href="#portfolio" class="is-cm" data-pf="commercial" data-pf-band="cm-office">오피스</a></li></ul><p class="hx-heritage">현장 경력 10년 · 누적 시공 986건</p><a class="hx-go" href="#portfolio">포트폴리오 보기</a></div>
+    <div class="hx-stage" role="region" aria-roledescription="carousel" aria-label="딥플랫 월드" data-pins="{&quot;wide&quot;:[{&quot;k&quot;:&quot;tower&quot;,&quot;x&quot;:0.466,&quot;y&quot;:0.278},{&quot;k&quot;:&quot;house&quot;,&quot;x&quot;:0.744,&quot;y&quot;:0.235},{&quot;k&quot;:&quot;th&quot;,&quot;x&quot;:0.925,&quot;y&quot;:0.367},{&quot;k&quot;:&quot;cafe&quot;,&quot;x&quot;:0.481,&quot;y&quot;:0.606},{&quot;k&quot;:&quot;office&quot;,&quot;x&quot;:0.769,&quot;y&quot;:0.65},{&quot;k&quot;:&quot;shop&quot;,&quot;x&quot;:0.753,&quot;y&quot;:0.778}],&quot;tall&quot;:[{&quot;k&quot;:&quot;ph&quot;,&quot;x&quot;:0.72,&quot;y&quot;:0.19},{&quot;k&quot;:&quot;apt&quot;,&quot;x&quot;:0.73,&quot;y&quot;:0.445},{&quot;k&quot;:&quot;house&quot;,&quot;x&quot;:0.19,&quot;y&quot;:0.395},{&quot;k&quot;:&quot;cafe&quot;,&quot;x&quot;:0.185,&quot;y&quot;:0.62},{&quot;k&quot;:&quot;office&quot;,&quot;x&quot;:0.69,&quot;y&quot;:0.585},{&quot;k&quot;:&quot;shop&quot;,&quot;x&quot;:0.615,&quot;y&quot;:0.737}]}"><ol class="hx-slides"><li class="hx-slide is-on" data-shot="mixed" aria-roledescription="slide" aria-label="1 / 4: 딥플랫 월드"><picture><source type="image/avif" media="(max-width: 767px), (max-width: 1100px) and (max-aspect-ratio: 1/1)" srcset="images/hero/mixed-4x5-720.avif 720w, images/hero/mixed-4x5-1080.avif 1080w" sizes="100vw"><source type="image/webp" media="(max-width: 767px), (max-width: 1100px) and (max-aspect-ratio: 1/1)" srcset="images/hero/mixed-4x5-720.webp 720w, images/hero/mixed-4x5-1080.webp 1080w" sizes="100vw"><source type="image/avif" srcset="images/hero/mixed-16x9-1280.avif 1280w, images/hero/mixed-16x9-1920.avif 1920w, images/hero/mixed-16x9-2560.avif 2560w" sizes="100vw"><img src="images/hero/mixed-16x9-1280.webp" srcset="images/hero/mixed-16x9-1280.webp 1280w, images/hero/mixed-16x9-1920.webp 1920w, images/hero/mixed-16x9-2560.webp 2560w" sizes="100vw" width="1920" height="1080" alt="설계 미니어처 연출 이미지: 위쪽 언덕에는 아파트와 펜트하우스, 단독주택, 타운하우스가 있고, 가운데 광장에 DEEP FLAT 글자가 서 있으며, 아래쪽 짙은 색 상가 거리에는 카페, 매장, 오피스가 열려 있다" fetchpriority="high" decoding="async"></picture><div class="hx-pins" role="group" aria-label="딥플랫 월드의 공간"><a class="hx-pin is-home to-on" data-k="ph" href="#portfolio" data-pf="home"><i aria-hidden="true"></i><span>펜트하우스</span></a><a class="hx-pin is-home to-on" data-k="apt" href="#portfolio" data-pf="home"><i aria-hidden="true"></i><span>아파트</span></a><a class="hx-pin is-home to-on" data-k="house" href="#portfolio" data-pf="home"><i aria-hidden="true"></i><span>단독주택</span></a><a class="hx-pin is-home to-on" data-k="th" href="#portfolio" data-pf="home"><i aria-hidden="true"></i><span>타운하우스·빌라</span></a><a class="hx-pin is-home to-on" data-k="tower" href="#portfolio" data-pf="home"><i aria-hidden="true"></i><span>아파트·펜트하우스</span></a><a class="hx-pin is-cm to-on" data-k="cafe" href="#portfolio" data-pf="commercial" data-pf-band="cm-fnb"><i aria-hidden="true"></i><span>카페·식당</span></a><a class="hx-pin is-cm to-on" data-k="office" href="#portfolio" data-pf="commercial" data-pf-band="cm-office"><i aria-hidden="true"></i><span>오피스</span></a><a class="hx-pin is-cm to-on" data-k="shop" href="#portfolio" data-pf="commercial" data-pf-band="cm-shop"><i aria-hidden="true"></i><span>매장·약국</span></a></div></li><li class="hx-slide hx-clip" data-shot="apt" aria-roledescription="slide" aria-label="2 / 4: 아파트 거실" aria-hidden="true" inert><video muted playsinline preload="none" disablepictureinpicture disableremoteplayback aria-label="연출 영상: 햇살이 드는 아파트 거실. 소파와 낮은 탁자 너머로 식탁과 주방이 이어진다" data-wide="images/hero/clip-apt-wide-1920.mp4" data-wide-sm="images/hero/clip-apt-wide-1280.mp4" data-tall="images/hero/clip-apt-tall.mp4" data-poster-wide="images/hero/clip-apt-wide.webp" data-poster-tall="images/hero/clip-apt-tall.webp"></video></li><li class="hx-slide hx-clip" data-shot="shop" aria-roledescription="slide" aria-label="3 / 4: 소품 매장" aria-hidden="true" inert><video muted playsinline preload="none" disablepictureinpicture disableremoteplayback aria-label="연출 영상: 오크 선반에 컵과 수건, 캔들이 놓인 소품 매장 안으로 계산대 쪽을 향해 천천히 들어간다" data-wide="images/hero/clip-shop-wide-1920.mp4" data-wide-sm="images/hero/clip-shop-wide-1280.mp4" data-tall="images/hero/clip-shop-tall.mp4" data-poster-wide="images/hero/clip-shop-wide.webp" data-poster-tall="images/hero/clip-shop-tall.webp"></video></li><li class="hx-slide hx-clip" data-shot="lobby" aria-roledescription="slide" aria-label="4 / 4: 로비" aria-hidden="true" inert><video muted playsinline preload="none" disablepictureinpicture disableremoteplayback aria-label="연출 영상: 안내 데스크와 대기 의자가 있는 밝은 로비. 유리 벽 방들과 복도가 안쪽으로 이어진다" data-wide="images/hero/clip-lobby-wide-1920.mp4" data-wide-sm="images/hero/clip-lobby-wide-1280.mp4" data-tall="images/hero/clip-lobby-tall.mp4" data-poster-wide="images/hero/clip-lobby-wide.webp" data-poster-tall="images/hero/clip-lobby-tall.webp"></video></li></ol><div class="hx-ctrl"><button class="hx-prev" type="button" aria-label="이전 장면">←</button><div class="hx-dots"><button type="button" aria-label="1번째 장면: 딥플랫 월드" aria-current="true"></button><button type="button" aria-label="2번째 장면: 아파트 거실"></button><button type="button" aria-label="3번째 장면: 소품 매장"></button><button type="button" aria-label="4번째 장면: 로비"></button></div><button class="hx-pause" type="button" aria-pressed="false" aria-label="자동 넘김 멈춤"></button><button class="hx-next" type="button" aria-label="다음 장면">→</button></div></div><div class="hx-plate"><h1 class="hx-title" id="hero-title"><span class="sr-only">DEEPFLAT 딥플랫 </span>공간의 깊이를 설계합니다.</h1><p class="hx-body">딥플랫은 <span class="nw">아파트·주택부터</span> <span class="nw">카페·매장·오피스까지,</span><br> 설계한 팀이 그대로 시공까지 맡아요.</p><ul class="hx-tags" aria-label="딥플랫에서 하는 일"><li><a href="#portfolio" class="is-home" data-pf="home">아파트·주택</a></li><li><a href="#portfolio" class="is-cm" data-pf="commercial" data-pf-band="cm-fnb">카페·식당</a></li><li><a href="#portfolio" class="is-cm" data-pf="commercial" data-pf-band="cm-shop">매장·약국</a></li><li><a href="#portfolio" class="is-cm" data-pf="commercial" data-pf-band="cm-office">오피스</a></li></ul><p class="hx-heritage">현장 경력 10년 · 누적 시공 986건</p><a class="hx-go" href="#portfolio">포트폴리오 보기</a></div>
   </section>
 
   <section class="proof">
@@ -2267,8 +2278,12 @@ a.sns:hover { color: #000; background: rgba(35, 34, 31, .06); }
   }
 
   /* ---------- the still hero (GEN:stills, 2026-10-29): one slider for every screen ----------
-     The slides cross-fade; they turn on their own (the world holds 7 s, the others 5 s), never with reduced motion,
-     never off screen or in a hidden tab, and they hold 8 s after a touch, a click or a swipe. The pause button stops
+     The slides cross-fade; they turn on their own, never with reduced motion, never off screen or in a hidden tab,
+     and they hold 8 s after a touch, a click or a swipe. Since 2026-12-02 three scene videos follow the world (it holds
+     4 s, 3 s on later rounds; each clip plays once, about 4 s, and the next slide fades in just before its end). A clip
+     downloads only after the page has loaded, while the hero is on screen and only one slide ahead, whole into memory,
+     so it starts at once; with reduced motion, save-data or a 2g line only its poster (first frame) shows. A mouse on a
+     label or the controls, keyboard focus in the hero, or the full-screen schedule window holds the turn. The pause button stops
      them for good (WCAG 2.2.2). The world's room labels sit on the render's own pin points (data-pins, from
      images/hero/pins.json) through the picture's object-fit: cover crop. Pictures after the first load once the page
      has. */
@@ -2327,39 +2342,162 @@ a.sns:hover { color: #000; background: rgba(35, 34, 31, .06); }
       // one picture: nothing to turn
       if (slides.length < 2 || !pause) break hero;
 
-      let at = 0, timer = 0, heldUntil = 0, onScreen = true;
+      let at = 0, timer = 0, heldUntil = 0, onScreen = true, rounds = 0, hover = false, focus = false, locked = false, away = false;
+      // an address that opens on a section (#faq, #contact, #track …): the page jumps there after it has loaded, so the
+      // clips wait for the visitor to come up to the hero
+      const jump = location.hash.length > 1;
       let paused = reduce.matches;
-      const showPause = () => {
-        pause.setAttribute('aria-pressed', paused ? 'true' : 'false');
-        pause.setAttribute('aria-label', paused ? '자동 넘김 다시 시작' : '자동 넘김 멈추기');
+      // the scene videos (2026-12-02): slide i's <video>, null for a picture
+      const clips = slides.map((sl) => sl.querySelector('video'));
+      const net = navigator.connection;
+      // posters only (nothing plays, nothing more downloads) with reduced motion and where the visitor saves data or the
+      // line is very slow
+      const still = reduce.matches || !!(net && (net.saveData || /2g$/.test(net.effectiveType || '')));
+      let armed = false; // the clips wait for the page to load: the world picture comes first, alone
+      const ready = new Set(); // clips whose file is in
+      // phones and portrait tablets: the 4:5 cut; PC: 1920 wide where the frame has that many device pixels, else 1280
+      const file = (v) => (phone.matches ? v.dataset.tall : stage.clientWidth * (devicePixelRatio || 1) > 1400 ? v.dataset.wide : v.dataset.wideSm);
+      // slide i gets its poster, and its whole file (about 1 MB) is fetched into memory, so the clip starts at once when
+      // its turn comes and plays from the blob, without the byte-range requests a phone makes of a server. Only after the
+      // page has loaded and while the hero is on screen, unless the visitor turned to it (now)
+      const arm = (i, now) => {
+        const v = clips[(i + slides.length) % slides.length];
+        if (!v || !(now || (armed && onScreen && !locked))) return;
+        const poster = phone.matches ? v.dataset.posterTall : v.dataset.posterWide;
+        if (v.getAttribute('poster') !== poster) v.setAttribute('poster', poster);
+        const url = file(v);
+        if (still || v.dataset.want === url) return;
+        v.dataset.want = url;
+        ready.delete(v);
+        const use = (src) => {
+          if (v.dataset.want !== url) return false; // the layout changed meanwhile: the newer fetch takes over
+          if (v.dataset.blob) URL.revokeObjectURL(v.dataset.blob);
+          v.dataset.blob = src.startsWith('blob:') ? src : '';
+          v.src = src;
+          ready.add(v);
+          // the clip on screen is in: it plays, and the next one may follow
+          if (clips[at] === v) (start(), arm(at + 1));
+          return true;
+        };
+        // a clip fetched ahead asks at low priority: it never pushes ahead of the pictures of a section in view
+        fetch(url, { priority: clips[at] === v ? 'auto' : 'low' })
+          .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(r.status))))
+          .then((b) => {
+            const src = URL.createObjectURL(new Blob([b], { type: 'video/mp4' }));
+            if (!use(src)) URL.revokeObjectURL(src);
+          })
+          .catch(() => use(url)); // the fetch failed: the file streams from its address instead
       };
+      // the slide on screen first; the next one only once the clip on screen is in, so two never share a slow line
+      const ahead = () => {
+        arm(at);
+        const cv = clips[at];
+        if (still || !cv || ready.has(cv)) arm(at + 1);
+      };
+      // one label; aria-pressed says whether the turning is stopped
+      const showPause = () => pause.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      const held = () => paused || !onScreen || document.hidden || locked;
+      // when the slide on screen turns: the world holds 4 s (counted again once the page has loaded) and 3 s on later
+      // rounds, a playing clip until 0.5 s before its end (the next slide fades in over its last moves), a poster
+      // standing in for its clip 4 s. Held, off screen, in a hidden tab or under the schedule window: nothing turns, and
+      // the clip on screen waits on its frame
       const plan = () => {
         clearTimeout(timer);
-        if (paused || !onScreen || document.hidden) return;
-        timer = setTimeout(() => show(at + 1), Math.max(at === 0 ? 7000 : 5000, heldUntil - Date.now()));
+        const v = clips[at];
+        if (held()) {
+          if (v) v.pause();
+          return;
+        }
+        const left = !v ? (rounds ? 3000 : 4000)
+          : v.ended ? 0
+          : !v.paused && Number.isFinite(v.duration) ? ((v.duration - v.currentTime) * 1000) / (v.playbackRate || 1) - 500
+          : 4000;
+        let until = 0;
+        const go = () => {
+          // a mouse on a label or the controls, or keyboard focus in the hero: the turn waits (a clip plays on)
+          if (hover || focus) return void (timer = setTimeout(go, 500));
+          const nv = clips[(at + 1) % slides.length];
+          // the next clip still on its way: before the page has loaded the slide simply stays; after, up to 6 s more,
+          // then the next one's poster stands in
+          if (nv && !still && !ready.has(nv)) {
+            if (!until && armed) until = Date.now() + 6000;
+            if (!armed || Date.now() < until) {
+              if (armed) arm(at + 1, true);
+              return void (timer = setTimeout(go, 400));
+            }
+          }
+          show(at + 1);
+        };
+        timer = setTimeout(go, Math.max(left, heldUntil - Date.now(), 300));
+      };
+      // the clip on screen plays on from where it stands (its first frame, or where the pause held it); where a phone
+      // refuses to play (an iPhone in low power mode) its poster stands in
+      const start = () => {
+        const v = clips[at];
+        if (v && !still && ready.has(v) && !v.ended && !held()) {
+          const p = v.play();
+          if (p && p.then) p.then(plan, plan);
+        }
+        plan();
       };
       const show = (i) => {
         const next = (i + slides.length) % slides.length;
         if (next !== at) {
+          const gone = clips[at];
           slides[at].classList.remove('is-on');
           slides[at].setAttribute('aria-hidden', 'true');
+          slides[at].inert = true;
           slides[next].classList.add('is-on');
           slides[next].removeAttribute('aria-hidden');
+          slides[next].inert = false;
+          if (next === 0) rounds++;
           at = next;
           dots.forEach((d, j) => d.setAttribute('aria-current', j === at ? 'true' : 'false'));
+          stage.classList.toggle('on-clip', !!clips[at]);
+          // the clip that left moves on through its fade, then waits on its first frame for the next round
+          if (gone) {
+            clearTimeout(gone.rewind);
+            gone.rewind = setTimeout(() => {
+              if (clips[at] === gone) return;
+              gone.pause();
+              if (gone.readyState) gone.currentTime = 0;
+            }, 950);
+          }
+          // a clip turned back to before that, or after it ran out, starts again from its first frame
+          const cv = clips[at];
+          if (cv) {
+            clearTimeout(cv.rewind);
+            if (cv.readyState && (cv.ended || cv.duration - cv.currentTime < 1)) cv.currentTime = 0;
+          }
+          arm(at, true);
+          ahead();
         }
-        plan();
+        start();
       };
+      clips.forEach((v) => v && v.addEventListener('ended', () => clips[at] === v && plan()));
       const hold = () => (heldUntil = Date.now() + 8000);
       dots.forEach((d, j) => d.addEventListener('click', () => (hold(), show(j))));
       stage.querySelector('.hx-prev').addEventListener('click', () => (hold(), show(at - 1)));
       stage.querySelector('.hx-next').addEventListener('click', () => (hold(), show(at + 1)));
+      // the pause button also holds the clip on its frame, and play picks it up again
       pause.addEventListener('click', () => {
         paused = !paused;
         showPause();
-        plan();
+        start();
       });
       showPause();
+      // a mouse resting on a world label or on the controls holds the turn, so the label under it never fades out of
+      // reach; so does keyboard focus inside the hero (a click's focus does not count)
+      stage.addEventListener('pointerover', (e) => (hover = e.pointerType === 'mouse' && !!e.target.closest('.hx-pin, .hx-ctrl')));
+      stage.addEventListener('pointerleave', () => (hover = false));
+      stage.addEventListener('focusin', (e) => {
+        let kb = true;
+        try { kb = e.target.matches(':focus-visible'); } catch {}
+        focus = kb;
+      });
+      stage.addEventListener('focusout', (e) => {
+        if (!stage.contains(e.relatedTarget)) focus = false;
+      });
       // a sideways swipe on a touch screen turns a slide
       let x0 = null, y0 = 0;
       stage.addEventListener('pointerdown', (e) => {
@@ -2375,10 +2513,37 @@ a.sns:hover { color: #000; background: rgba(35, 34, 31, .06); }
       if ('IntersectionObserver' in window) {
         new IntersectionObserver((es) => {
           onScreen = es[0].isIntersecting;
-          plan();
+          if (!onScreen) away = true;
+          else if (away) arrive();
+          if (onScreen && !locked) ahead();
+          start();
         }).observe(stage);
       }
-      document.addEventListener('visibilitychange', plan);
+      document.addEventListener('visibilitychange', start);
+      // the full-screen 내 공사 일정 확인 window locks the page (html.is-locked): the hero under it holds like one off screen
+      new MutationObserver(() => {
+        const l = document.documentElement.classList.contains('is-locked');
+        if (l === locked) return;
+        locked = l;
+        if (!l) ahead();
+        start();
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      // the first clip is fetched once the page has loaded and the browser is idle, and the world's time starts again
+      // from there; a page whose load never ends (a stalled outside script) still gets its clips after 15 s. A change
+      // between the phone and PC layouts fetches the other cut of the clips in reach
+      const arrive = () => {
+        if (armed) return;
+        armed = true;
+        ahead();
+        plan();
+      };
+      if (jump);
+      else if (document.readyState === 'complete') arrive();
+      else addEventListener('load', () => ('requestIdleCallback' in window ? requestIdleCallback(arrive, { timeout: 1500 }) : setTimeout(arrive, 200)), { once: true });
+      setTimeout(arrive, 15000);
+      const relayout = () => armed && ahead();
+      if (phone.addEventListener) phone.addEventListener('change', relayout);
+      else if (phone.addListener) phone.addListener(relayout);
       addEventListener('load', () => stage.querySelectorAll('img[loading="lazy"]').forEach((im) => (im.loading = 'eager')), { once: true });
       plan();
     }
